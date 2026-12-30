@@ -27,12 +27,13 @@ extensions = [
 
 bibtex_bibfiles = ["references.bib"]
 
-autodoc_typehints = "none"
-
 autodoc_type_aliases = {
     "NumericArray": "pycoare.util.NumericArray",
     "NumericArrayLike": "pycoare.util.NumericArrayLike",
+    "NDArray": "numpy.typing.NDArray",
+    "DataArray": "xarray.DataArray",
 }
+python_use_unqualified_type_names = True
 
 autodoc_member_order = "alphabetical"
 toc_object_entries_show_parents = "hide"
@@ -42,6 +43,8 @@ source_suffix = {".rst": "restructuredtext"}
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3/", None),
     "sphinx": ("https://www.sphinx-doc.org/en/master/", None),
+    "numpy": ("https://numpy.org/doc/stable/", None),
+    "xarray": ("https://docs.xarray.dev/en/stable/", None),
 }
 
 intersphinx_disabled_domains = ["std"]

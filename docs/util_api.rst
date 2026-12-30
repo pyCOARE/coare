@@ -16,7 +16,7 @@ Utility Functions
 .. py:type:: pycoare.util.NumericArrayLike
    :canonical: int | float | numpy.integer | numpy.floating | NumericArray | xarray.DataArray
 
-   Any scalar, NumPy array, or :class:`~xarray.DataArray` with an integer or floating-point dtype.
+   Any scalar, :py:type:`NumericArray`, or :class:`~xarray.DataArray` with an integer or floating-point dtype.
 
 
 .. automodule:: pycoare.util
