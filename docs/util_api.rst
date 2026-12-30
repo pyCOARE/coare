@@ -9,12 +9,12 @@ Utility Functions
 
 
 .. py:type:: pycoare.util.NumericArray
-   :canonical: numpy.typing.NDArray[numpy.integer | numpy.floating]
+   :canonical: np.typing.NDArray[np.integer | np.floating]
 
    A NumPy :class:`~numpy.ndarray` with an integer or floating-point dtype.
 
 .. py:type:: pycoare.util.NumericArrayLike
-   :canonical: int | float | numpy.integer | numpy.floating | NumericArray | xarray.DataArray
+   :canonical: int | float | np.integer | np.floating | NumericArray | xr.DataArray
 
    Any scalar, :py:type:`NumericArray`, or :class:`~xarray.DataArray` with an integer or floating-point dtype.
 
