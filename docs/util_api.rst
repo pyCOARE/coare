@@ -8,8 +8,15 @@ Utility Functions
     Note that documentation for these functions will not be as complete as the documentation for the COARE algorithm itself.
 
 
-.. autodata:: pycoare.util.NumericArray
-.. autodata:: pycoare.util.NumericArrayLike
+.. py:type:: pycoare.util.NumericArray
+   :canonical: numpy.typing.NDArray[numpy.integer | numpy.floating]
+
+   A NumPy :class:`~numpy.ndarray` with an integer or floating-point dtype.
+
+.. py:type:: pycoare.util.NumericArrayLike
+   :canonical: int | float | numpy.integer | numpy.floating | NumericArray | xarray.DataArray
+
+   Any scalar, NumPy array, or :class:`~xarray.DataArray` with an integer or floating-point dtype.
 
 
 .. automodule:: pycoare.util
