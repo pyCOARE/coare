@@ -12,6 +12,7 @@ COARE v3.5
 
 .. autoclass:: coare_35
    :members:
+   :exclude-members: fluxes, transfer_coefficients, stability_functions, velocities, temperatures, humidities
 
 .. autoclass:: pycoare.coare_35.fluxes
 

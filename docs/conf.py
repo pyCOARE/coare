@@ -29,6 +29,11 @@ bibtex_bibfiles = ["references.bib"]
 
 autodoc_typehints = "none"
 
+autodoc_type_aliases = {
+    "NumericArray": "pycoare.util.NumericArray",
+    "NumericArrayLike": "pycoare.util.NumericArrayLike",
+}
+
 autodoc_member_order = "alphabetical"
 toc_object_entries_show_parents = "hide"
 

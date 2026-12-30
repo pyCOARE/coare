@@ -38,9 +38,10 @@ class coare_36:
 
     Usage example using only wind speed as an input (see note)::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
 
     :param u: ocean surface wind speed (m/s) at height zu
     :type u: float | NumericArrayLike | xr.DataArray
@@ -697,8 +698,8 @@ class coare_36:
     def to_dataset(self) -> xr.Dataset:
         """Get the results of the COARE bulk flux calculations as an xarray Dataset.
 
-        :return: saturation specific humidity (g/kg)
-        :rtype: NumericArray
+        :return: xarray Dataset containing the results of the COARE bulk flux calculations
+        :rtype: xr.Dataset
         """
         ds = xr.Dataset(
             {
@@ -721,9 +722,10 @@ class fluxes(_output):
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the Webb correction for latent heat flux
         c.fluxes.hlwebb
 
@@ -863,9 +865,10 @@ class velocities(_output):
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the friction velocity
         c.velocities.usr
 
@@ -936,9 +939,10 @@ class temperatures(_output):
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the adiabatic lapse rate
         c.temperatures.lapse
 
@@ -996,9 +1000,10 @@ class humidities(_output):
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the humidity at height zrf
         c.humidities.q_rf
 
@@ -1064,9 +1069,10 @@ class stability_parameters(_output):
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the temperature scaling parameter
         c.stability_parameters.tsr
 
@@ -1124,9 +1130,10 @@ class transfer_coefficients(_output):
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the wind stress transfer coefficient
         c.transfer_coefficients.cd
 
@@ -1203,9 +1210,10 @@ class stability_functions(_output):
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the velocity structure function
         c.stability_functions.psi_u
 
