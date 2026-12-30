@@ -11,7 +11,7 @@ project = "pycoare"
 author = "Andrew Scherer"
 
 release = "1"
-version = "0.3.0"
+version = "0.6.0"
 
 # -- General configuration
 
