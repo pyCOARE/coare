@@ -8,8 +8,8 @@ Utility Functions
     Note that documentation for these functions will not be as complete as the documentation for the COARE algorithm itself.
 
 
-.. autotype:: pycoare.util.NumericArray
-.. autotype:: pycoare.util.NumericArrayLike
+.. autodata:: pycoare.util.NumericArray
+.. autodata:: pycoare.util.NumericArrayLike
 
 
 .. automodule:: pycoare.util
