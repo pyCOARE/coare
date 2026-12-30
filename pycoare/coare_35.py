@@ -19,7 +19,8 @@ import numpy as np
 import xarray as xr
 
 from .util import (
-    NDArrayRealNum,
+    NumericArray,
+    NumericArrayLike,
     _check_size,
     _output,
     _xarray_getters,
@@ -43,39 +44,39 @@ class coare_35:
         c = coare_35([1])
 
     :param u: ocean surface wind speed (m/s) at height zu
-    :type u: float | NDArrayRealNum | xr.DataArray
+    :type u: float | NumericArrayLike | xr.DataArray
     :param t: bulk air temperature (degC) at height zt
-    :type t: float | NDArrayRealNum | xr.DataArray, optional
+    :type t: float | NumericArrayLike | xr.DataArray, optional
     :param rh: relative humidity (%) at height zq
-    :type rh: float | NDArrayRealNum | xr.DataArray, optional
+    :type rh: float | NumericArrayLike | xr.DataArray, optional
     :param zu: wind sensor height (m)
-    :type zu: float | NDArrayRealNum | xr.DataArray, optional
+    :type zu: float | NumericArrayLike | xr.DataArray, optional
     :param zt: bulk air temperature sensor height (m)
-    :type zt: float | NDArrayRealNum | xr.DataArray, optional
+    :type zt: float | NumericArrayLike | xr.DataArray, optional
     :param zq: relative humidity sensory height (m)
-    :type zq: float | NDArrayRealNum | xr.DataArray, optional
+    :type zq: float | NumericArrayLike | xr.DataArray, optional
     :param zrf: reference height (m)
-    :type zrf: float | NDArrayRealNum | xr.DataArray, optional
+    :type zrf: float | NumericArrayLike | xr.DataArray, optional
     :param us: ocean surface currents (m/s) (defaults to zero, i.e., u is relative wind speed)
-    :type us: float | NDArrayRealNum | xr.DataArray, optional
+    :type us: float | NumericArrayLike | xr.DataArray, optional
     :param ts: sea water temperature (degC) (also see jcool)
-    :type ts: float | NDArrayRealNum | xr.DataArray, optional
+    :type ts: float | NumericArrayLike | xr.DataArray, optional
     :param p: surface air pressure (mb)
-    :type p: float | NDArrayRealNum | xr.DataArray, optional
+    :type p: float | NumericArrayLike | xr.DataArray, optional
     :param lat: latitude (deg)
-    :type lat: float | NDArrayRealNum | xr.DataArray, optional
+    :type lat: float | NumericArrayLike | xr.DataArray, optional
     :param zi: planetary boundary layer height (m)
-    :type zi: float | NDArrayRealNum | xr.DataArray, optional
+    :type zi: float | NumericArrayLike | xr.DataArray, optional
     :param rs: downward shortwave radiation (W/m^2)
-    :type rs: float | NDArrayRealNum | xr.DataArray, optional
+    :type rs: float | NumericArrayLike | xr.DataArray, optional
     :param rl: downward longwave radiation (W/m^2)
-    :type rl: float | NDArrayRealNum | xr.DataArray, optional
+    :type rl: float | NumericArrayLike | xr.DataArray, optional
     :param rain: rain rate (mm/hr)
-    :type rain: float | NDArrayRealNum | xr.DataArray, optional
+    :type rain: float | NumericArrayLike | xr.DataArray, optional
     :param cp: phase speed of dominant waves (m/s)
-    :type cp: float | NDArrayRealNum | xr.DataArray, optional
+    :type cp: float | NumericArrayLike | xr.DataArray, optional
     :param sigH: significant wave height (m)
-    :type sigH: float | NDArrayRealNum | xr.DataArray, optional
+    :type sigH: float | NumericArrayLike | xr.DataArray, optional
     :param jcool: cool skin option, 1 if ts is bulk ocean temperature, 0 if ts is ocean skin temperature
     :type jcool: int, optional
     :param nits: number of iterations of bulk flux loop
@@ -121,23 +122,23 @@ class coare_35:
 
     def __init__(
         self,
-        u: float | NDArrayRealNum | xr.DataArray,
-        t: float | NDArrayRealNum | xr.DataArray = 10.0,
-        rh: float | NDArrayRealNum | xr.DataArray = 75.0,
-        zu: float | NDArrayRealNum | xr.DataArray = 10.0,
-        zt: float | NDArrayRealNum | xr.DataArray = 10.0,
-        zq: float | NDArrayRealNum | xr.DataArray = 10.0,
-        zrf: float | NDArrayRealNum | xr.DataArray = 10.0,
-        us: float | NDArrayRealNum | xr.DataArray = 0.0,
-        ts: float | NDArrayRealNum | xr.DataArray = 10.0,
-        p: float | NDArrayRealNum | xr.DataArray = 1015.0,
-        lat: float | NDArrayRealNum | xr.DataArray = 45.0,
-        zi: float | NDArrayRealNum | xr.DataArray = 600.0,
-        rs: float | NDArrayRealNum | xr.DataArray = 150.0,
-        rl: float | NDArrayRealNum | xr.DataArray = 370.0,
-        rain: float | NDArrayRealNum | xr.DataArray | None = None,
-        cp: float | NDArrayRealNum | xr.DataArray | None = None,
-        sigH: float | NDArrayRealNum | xr.DataArray | None = None,
+        u: float | NumericArrayLike | xr.DataArray,
+        t: float | NumericArrayLike | xr.DataArray = 10.0,
+        rh: float | NumericArrayLike | xr.DataArray = 75.0,
+        zu: float | NumericArrayLike | xr.DataArray = 10.0,
+        zt: float | NumericArrayLike | xr.DataArray = 10.0,
+        zq: float | NumericArrayLike | xr.DataArray = 10.0,
+        zrf: float | NumericArrayLike | xr.DataArray = 10.0,
+        us: float | NumericArrayLike | xr.DataArray = 0.0,
+        ts: float | NumericArrayLike | xr.DataArray = 10.0,
+        p: float | NumericArrayLike | xr.DataArray = 1015.0,
+        lat: float | NumericArrayLike | xr.DataArray = 45.0,
+        zi: float | NumericArrayLike | xr.DataArray = 600.0,
+        rs: float | NumericArrayLike | xr.DataArray = 150.0,
+        rl: float | NumericArrayLike | xr.DataArray = 370.0,
+        rain: float | NumericArrayLike | xr.DataArray | None = None,
+        cp: float | NumericArrayLike | xr.DataArray | None = None,
+        sigH: float | NumericArrayLike | xr.DataArray | None = None,
         jcool: int = 1,
         nits: int = 10,
     ) -> None:
@@ -168,37 +169,35 @@ class coare_35:
     class _Bulk_Loop_Inputs:
         def __init__(
             self,
-            u: float | NDArrayRealNum | xr.DataArray,
-            t: float | NDArrayRealNum | xr.DataArray,
-            rh: float | NDArrayRealNum | xr.DataArray,
-            zu: float | NDArrayRealNum | xr.DataArray,
-            zt: float | NDArrayRealNum | xr.DataArray,
-            zq: float | NDArrayRealNum | xr.DataArray,
-            zrf: float | NDArrayRealNum | xr.DataArray,
-            us: float | NDArrayRealNum | xr.DataArray,
-            ts: float | NDArrayRealNum | xr.DataArray,
-            p: float | NDArrayRealNum | xr.DataArray,
-            lat: float | NDArrayRealNum | xr.DataArray,
-            zi: float | NDArrayRealNum | xr.DataArray,
-            rs: float | NDArrayRealNum | xr.DataArray,
-            rl: float | NDArrayRealNum | xr.DataArray,
-            rain: float | NDArrayRealNum | xr.DataArray | None,
-            cp: float | NDArrayRealNum | xr.DataArray | None,
-            sigH: float | NDArrayRealNum | xr.DataArray | None,
+            u: float | NumericArrayLike | xr.DataArray,
+            t: float | NumericArrayLike | xr.DataArray,
+            rh: float | NumericArrayLike | xr.DataArray,
+            zu: float | NumericArrayLike | xr.DataArray,
+            zt: float | NumericArrayLike | xr.DataArray,
+            zq: float | NumericArrayLike | xr.DataArray,
+            zrf: float | NumericArrayLike | xr.DataArray,
+            us: float | NumericArrayLike | xr.DataArray,
+            ts: float | NumericArrayLike | xr.DataArray,
+            p: float | NumericArrayLike | xr.DataArray,
+            lat: float | NumericArrayLike | xr.DataArray,
+            zi: float | NumericArrayLike | xr.DataArray,
+            rs: float | NumericArrayLike | xr.DataArray,
+            rl: float | NumericArrayLike | xr.DataArray,
+            rain: float | NumericArrayLike | xr.DataArray | None,
+            cp: float | NumericArrayLike | xr.DataArray | None,
+            sigH: float | NumericArrayLike | xr.DataArray | None,
             jcool: int,
             nits: int,
         ) -> None:
             # save dimensions and cooordinates if input is xarray DataArray
-            self.input_type = type(u)
             if isinstance(u, xr.DataArray):
                 self.dims = u.dims
                 self.coords = u.coords
-                self.u = u.to_numpy()
+                u = u.to_numpy()
             else:
                 self.dims = None
                 self.coords = None
-                self.u = u
-            self.u = np.asarray(self.u, dtype=np.float64)
+            self.u = np.atleast_1d(u).astype(np.float64)
             self.shape = self.u.shape
             self.t = _check_size(t, self.shape, "t")
             self.rh = _check_size(rh, self.shape, "rh")
@@ -256,20 +255,20 @@ class coare_35:
 
         @staticmethod
         def _get_humidities(
-            ts: NDArrayRealNum,
-            t: NDArrayRealNum,
-            p: NDArrayRealNum,
-            rh: NDArrayRealNum,
-        ) -> tuple[NDArrayRealNum, NDArrayRealNum]:
+            ts: NumericArray,
+            t: NumericArray,
+            p: NumericArray,
+            rh: NumericArray,
+        ) -> tuple[NumericArray, NumericArray]:
             return qsea(ts, p) / 1000, qair(t, p, rh) / 1000
 
         @staticmethod
         def _get_air_constants(
-            ts: NDArrayRealNum,
-            t: NDArrayRealNum,
-            p: NDArrayRealNum,
-            q: NDArrayRealNum,
-        ) -> tuple[NDArrayRealNum, NDArrayRealNum, NDArrayRealNum]:
+            ts: NumericArray,
+            t: NumericArray,
+            p: NumericArray,
+            q: NumericArray,
+        ) -> tuple[NumericArray, NumericArray, NumericArray]:
             lhvap = (2.501 - 0.00237 * ts) * 1e6
             rhoa = p * 100.0 / (coare_35.RGAS * (t + coare_35.TDK) * (1 + 0.61 * q))
             visa = 1.326e-5 * (1 + 6.542e-3 * t + 8.301e-6 * t**2 - 4.84e-9 * t**3)
@@ -277,12 +276,12 @@ class coare_35:
 
         @staticmethod
         def _get_cool_skin(
-            ts: NDArrayRealNum,
-            grav: NDArrayRealNum,
-            lhvap: NDArrayRealNum,
-            rhoa: NDArrayRealNum,
-            qs: NDArrayRealNum,
-        ) -> tuple[NDArrayRealNum, NDArrayRealNum, NDArrayRealNum]:
+            ts: NumericArray,
+            grav: NumericArray,
+            lhvap: NumericArray,
+            rhoa: NumericArray,
+            qs: NumericArray,
+        ) -> tuple[NumericArray, NumericArray, NumericArray]:
             al = 2.1e-5 * (ts + 3.2) ** 0.79
             bigc = (
                 16.0
@@ -296,37 +295,37 @@ class coare_35:
 
         @staticmethod
         def _get_radiation_fluxes(
-            rs: NDArrayRealNum,
-            rl: NDArrayRealNum,
-            ts: NDArrayRealNum,
+            rs: NumericArray,
+            rl: NumericArray,
+            ts: NumericArray,
             jcool: Literal[0, 1],
-        ) -> tuple[NDArrayRealNum, NDArrayRealNum]:
+        ) -> tuple[NumericArray, NumericArray]:
             rns = 0.945 * rs
             rnl = 0.97 * (5.67e-8 * (ts - 0.3 * jcool + coare_35.TDK) ** 4 - rl)
             return (rns, rnl)
 
     @dataclass
     class _Bulk_Loop_Outputs:
-        ut: NDArrayRealNum
-        usr: NDArrayRealNum
-        tsr: NDArrayRealNum
-        qsr: NDArrayRealNum
-        du: NDArrayRealNum
-        dt: NDArrayRealNum
-        dq: NDArrayRealNum
-        dter: NDArrayRealNum
-        dqer: NDArrayRealNum
-        tvsr: NDArrayRealNum
-        tssr: NDArrayRealNum
-        tkt: NDArrayRealNum
-        obukL: NDArrayRealNum
-        rnl: NDArrayRealNum
-        zet: NDArrayRealNum
-        gf: NDArrayRealNum
-        zo: NDArrayRealNum
-        zot: NDArrayRealNum
-        zoq: NDArrayRealNum
-        ta: NDArrayRealNum
+        ut: NumericArray
+        usr: NumericArray
+        tsr: NumericArray
+        qsr: NumericArray
+        du: NumericArray
+        dt: NumericArray
+        dq: NumericArray
+        dter: NumericArray
+        dqer: NumericArray
+        tvsr: NumericArray
+        tssr: NumericArray
+        tkt: NumericArray
+        obukL: NumericArray
+        rnl: NumericArray
+        zet: NumericArray
+        gf: NumericArray
+        zo: NumericArray
+        zot: NumericArray
+        zoq: NumericArray
+        ta: NumericArray
 
     def _run(self) -> None:
         """Run the COARE bulk flux calculations."""
@@ -653,20 +652,24 @@ class coare_35:
         dqer = bulk_loop_inputs.wetc * dter
         return tkt, dter, dqer
 
-    def _return_vars(self, out):
-        outputs = {}
-        outputs.update(dict(vars(self._bulk_loop_inputs).items()))
-        outputs.update(dict(vars(self._bulk_loop_outputs).items()))
-        outputs.update(dict(vars(self.fluxes).items()))
-        outputs.update(dict(vars(self.transfer_coefficients).items()))
-        outputs.update(dict(vars(self.velocities).items()))
-        outputs.update(dict(vars(self.transfer_coefficients).items()))
-        outputs.update(dict(vars(self.velocities).items()))
-        outputs.update(dict(vars(self.temperatures).items()))
-        outputs.update(dict(vars(self.humidities).items()))
-        outputs.update(dict(vars(self.stability_functions).items()))
-        outputs.update(dict(vars(self.stability_parameters).items()))
-        return outputs[out]
+    def to_dataset(self) -> xr.Dataset:
+        """Get the results of the COARE bulk flux calculations as an xarray Dataset.
+
+        :return: saturation specific humidity (g/kg)
+        :rtype: NumericArray
+        """
+        ds = xr.Dataset(
+            {
+                **self.fluxes.to_dict(),
+                **self.transfer_coefficients.to_dict(),
+                **self.stability_functions.to_dict(),
+                **self.stability_parameters.to_dict(),
+                **self.velocities.to_dict(),
+                **self.temperatures.to_dict(),
+                **self.humidities.to_dict(),
+            },
+        )
+        return ds
 
 
 @_xarray_getters
@@ -683,23 +686,23 @@ class fluxes(_output):
         c.fluxes.hlwebb
 
     :ivar rnl: net longwave radiation (W/m^2)
-    :type rnl: float | NDArrayRealNum | xr.DataArray
+    :type rnl: float | NumericArrayLike | xr.DataArray
     :ivar tau: wind stress (N/m^2)
-    :type tau: float | NDArrayRealNum | xr.DataArray
+    :type tau: float | NumericArrayLike | xr.DataArray
     :ivar hsb: sensible heat flux (W/m^2)
-    :type hsb: float | NDArrayRealNum | xr.DataArray
+    :type hsb: float | NumericArrayLike | xr.DataArray
     :ivar hlb: latent heat flux (W/m^2)
-    :type hlb: float | NDArrayRealNum | xr.DataArray
+    :type hlb: float | NumericArrayLike | xr.DataArray
     :ivar hbb: buoyancy flux (W/m^2)
-    :type hbb: float | NDArrayRealNum | xr.DataArray
+    :type hbb: float | NumericArrayLike | xr.DataArray
     :ivar hsbb: sonic buoyancy flux (W/m^2)
-    :type hsbb: float | NDArrayRealNum | xr.DataArray
+    :type hsbb: float | NumericArrayLike | xr.DataArray
     :ivar hlwebb: Webb correction for latent heat flux (W/m^2)
-    :type hlwebb: float | NDArrayRealNum | xr.DataArray
+    :type hlwebb: float | NumericArrayLike | xr.DataArray
     :ivar evap: evaporation (mm/hr)
-    :type evap: float | NDArrayRealNum | xr.DataArray
+    :type evap: float | NumericArrayLike | xr.DataArray
     :ivar rf: rain heat flux (W/m^2)
-    :type rf: float | NDArrayRealNum | xr.DataArray
+    :type rf: float | NumericArrayLike | xr.DataArray
     """
 
     # necessary until support for Python < 3.13 is dropped, when cls.__static_attributes__ can be used instead
@@ -822,21 +825,21 @@ class velocities(_output):
         c.velocities.usr
 
     :ivar ut: wind speed at height zt (m/s)
-    :type ut: float | NDArrayRealNum | xr.DataArray
+    :type ut: xr.DataArray
     :ivar usr: friction velocity (m/s)
-    :type usr: float | NDArrayRealNum | xr.DataArray
+    :type usr: xr.DataArray
     :ivar du: difference between wind speed u and ocean surface current us (m/s)
-    :type du: float | NDArrayRealNum | xr.DataArray
+    :type du: xr.DataArray
     :ivar gf: ratio of du/ut
-    :type gf: float | NDArrayRealNum | xr.DataArray
+    :type gf: xr.DataArray
     :ivar u: wind speed at height zu (m/s)
-    :type u: float | NDArrayRealNum | xr.DataArray
+    :type u: xr.DataArray
     :ivar u_rf: wind speed at reference height zrf (m/s)
-    :type u_rf: float | NDArrayRealNum | xr.DataArray
+    :type u_rf: xr.DataArray
     :ivar u_n: neutral wind speed at height zu (m/s)
-    :type u_n: float | NDArrayRealNum | xr.DataArray
+    :type u_n: xr.DataArray
     :ivar u_n_rf: neutral wind speed at reference height zrf (m/s)
-    :type u_n_rf: float | NDArrayRealNum | xr.DataArray
+    :type u_n_rf: xr.DataArray
     """
 
     _ut = None
@@ -895,17 +898,17 @@ class temperatures(_output):
         c.temperatures.lapse
 
     :ivar lapse: adiabatic lapse rate (K/m)
-    :type lapse: float | NDArrayRealNum | xr.DataArray
+    :type lapse: xr.DataArray
     :ivar dt: difference between t and ts (K)
-    :type dt: float | NDArrayRealNum | xr.DataArray
+    :type dt: xr.DataArray
     :ivar dter: cool skin temperature depression (K)
-    :type dter: float | NDArrayRealNum | xr.DataArray
+    :type dter: xr.DataArray
     :ivar t_rf: temperature at reference height zrf (K)
-    :type t_rf: float | NDArrayRealNum | xr.DataArray
+    :type t_rf: xr.DataArray
     :ivar t_n: neutral temperature at height zt (K)
-    :type t_n: float | NDArrayRealNum | xr.DataArray
+    :type t_n: xr.DataArray
     :ivar t_n_rf: neutral temperature at reference height zrf (K)
-    :type t_n_rf: float | NDArrayRealNum | xr.DataArray
+    :type t_n_rf: xr.DataArray
     """
 
     _lapse = None
@@ -956,17 +959,17 @@ class humidities(_output):
         c.humidities.q_rf
 
     :ivar dq: difference between q and qs (g/kg)
-    :type dq: float | NDArrayRealNum | xr.DataArray
+    :type dq: xr.DataArray
     :ivar dqer: cool skin humidity depression (g/kg)
-    :type dqer: float | NDArrayRealNum | xr.DataArray
+    :type dqer: xr.DataArray
     :ivar q_rf: humidity at reference height zrf (g/kg)
-    :type q_rf: float | NDArrayRealNum | xr.DataArray
+    :type q_rf: xr.DataArray
     :ivar q_n: neutral humidity at height zq (g/kg)
-    :type q_n: float | NDArrayRealNum | xr.DataArray
+    :type q_n: xr.DataArray
     :ivar q_n_rf: neutral humidity at reference height zrf (g/kg)
-    :type q_n_rf: float | NDArrayRealNum | xr.DataArray
+    :type q_n_rf: xr.DataArray
     :ivar rh_rf: relative humidity at reference height zrf (%)
-    :type rh_rf: float | NDArrayRealNum | xr.DataArray
+    :type rh_rf: xr.DataArray
     """
 
     _dq = None
@@ -1024,25 +1027,25 @@ class stability_parameters(_output):
         c.stability_parameters.tsr
 
     :ivar tsr: temperature scaling parameter (K)
-    :type tsr: float | NDArrayRealNum | xr.DataArray
+    :type tsr: xr.DataArray
     :ivar tvsr: virtual potential temperature scaling parameter (K)
-    :type tvsr: float | NDArrayRealNum | xr.DataArray
+    :type tvsr: xr.DataArray
     :ivar tssr: sonic temperature scaling parameter (K)
-    :type tssr: float | NDArrayRealNum | xr.DataArray
+    :type tssr: xr.DataArray
     :ivar qsr: humidity scaling parameter (g/kg)
-    :type qsr: float | NDArrayRealNum | xr.DataArray
+    :type qsr: xr.DataArray
     :ivar tkt: cool skin thickness (m)
-    :type tkt: float | NDArrayRealNum | xr.DataArray
+    :type tkt: xr.DataArray
     :ivar obukL: Obukhov length scale (m)
-    :type obukL: float | NDArrayRealNum | xr.DataArray
+    :type obukL: xr.DataArray
     :ivar zet: Monin-Obukhov stability parameter
-    :type zet: float | NDArrayRealNum | xr.DataArray
+    :type zet: xr.DataArray
     :ivar zo: roughness length (m)
-    :type zo: float | NDArrayRealNum | xr.DataArray
+    :type zo: xr.DataArray
     :ivar zot: thermal roughness length (m)
-    :type zot: float | NDArrayRealNum | xr.DataArray
+    :type zot: xr.DataArray
     :ivar zoq: moisture roughness length (m)
-    :type zoq: float | NDArrayRealNum | xr.DataArray
+    :type zoq: xr.DataArray
     """
 
     _tsr = None
@@ -1084,17 +1087,17 @@ class transfer_coefficients(_output):
         c.transfer_coefficients.cd
 
     :ivar cd: wind stress transfer (drag) coefficient at height zu
-    :type cd: float | NDArrayRealNum | xr.DataArray
+    :type cd: xr.DataArray
     :ivar ch: sensible heat transfer coefficient (Stanton number) at height zu
-    :type ch: float | NDArrayRealNum | xr.DataArray
+    :type ch: xr.DataArray
     :ivar ce: latent heat transfer coefficient (Dalton number) at height zu
-    :type ce: float | NDArrayRealNum | xr.DataArray
+    :type ce: xr.DataArray
     :ivar cdn_rf: neutral wind stress transfer (drag) coefficient at reference height zrf
-    :type cdn_rf: float | NDArrayRealNum | xr.DataArray
+    :type cdn_rf: xr.DataArray
     :ivar chn_rf: neutral sensible heat transfer coefficient (Stanton number) at reference height zrf
-    :type chn_rf: float | NDArrayRealNum | xr.DataArray
+    :type chn_rf: xr.DataArray
     :ivar cen_rf: neutral latent heat transfer coefficient (Dalton number) at reference height zrf
-    :type cen_rf: float | NDArrayRealNum | xr.DataArray
+    :type cen_rf: xr.DataArray
     """
 
     _cd = None
@@ -1163,17 +1166,17 @@ class stability_functions(_output):
         c.stability_functions.psi_u
 
     :ivar psi_u: velocity structure function
-    :type psi_u: float | NDArrayRealNum | xr.DataArray
+    :type psi_u: xr.DataArray
     :ivar psi_u_rf: velocity structure function at reference height zrf
-    :type psi_u_rf: float | NDArrayRealNum | xr.DataArray
+    :type psi_u_rf: xr.DataArray
     :ivar psi_t: temperature structure function
-    :type psi_t: float | NDArrayRealNum | xr.DataArray
+    :type psi_t: xr.DataArray
     :ivar psi_t_rf: temperature structure function at reference height zrf
-    :type psi_t_rf: float | NDArrayRealNum | xr.DataArray
+    :type psi_t_rf: xr.DataArray
     :ivar psi_q: moisture structure function
-    :type psi_q: float | NDArrayRealNum | xr.DataArray
+    :type psi_q: xr.DataArray
     :ivar psi_q_rf: moisture structure function at reference height zrf
-    :type psi_q_rf: float | NDArrayRealNum | xr.DataArray
+    :type psi_q_rf: xr.DataArray
 
     """
 

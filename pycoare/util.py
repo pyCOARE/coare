@@ -7,26 +7,32 @@ from __future__ import annotations
 
 import pkgutil
 import warnings
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 import numpy as np
+import numpy.typing as npt
 import xarray as xr
 import yaml
-from numpy.typing import NDArray
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-NDArrayRealNum = NDArray[np.integer] | NDArray[np.floating]
+NumericScalar: TypeAlias = int | float | np.integer[Any] | np.floating[Any]
+
+# Internal  type (used on self attributes & internal utils)
+NumericArray: TypeAlias = npt.NDArray[np.integer[Any] | np.floating[Any]]
+
+# Public input type (used in __init__ / public entry points)
+NumericArrayLike: TypeAlias = NumericScalar | NumericArray | xr.DataArray
 
 
-def grv(lat: float | NDArrayRealNum) -> NDArrayRealNum:
+def grv(lat: float | NumericArray) -> NumericArray:
     """Compute normal gravity at latitude lat (degrees) using the WGS84 ellipsoid.
 
     :param lat: latitude (degrees)
-    :type lat: float | NDArrayRealNum
+    :type lat: float | NumericArrayLike
     :return: normal gravity (m/s^2)
-    :rtype: NDArrayRealNum
+    :rtype: NumericArray
     """
     lat = np.deg2rad(np.asarray(lat, dtype=float))
     e = 8.1819190842622e-2  # first eccentricity of Earth
@@ -40,20 +46,20 @@ def grv(lat: float | NDArrayRealNum) -> NDArrayRealNum:
 
 
 def rhcalc(
-    t: float | NDArrayRealNum,
-    p: float | NDArrayRealNum,
-    q: float | NDArrayRealNum,
-) -> NDArrayRealNum:
+    t: float | NumericArrayLike,
+    p: float | NumericArrayLike,
+    q: float | NumericArrayLike,
+) -> NumericArray:
     """Compute relative humidity from temperature, pressure, and specific humidity.
 
     :param t: temperature (degC)
-    :type t: float | NDArrayRealNum
+    :type t: float | NumericArrayLike
     :param p: pressure (mb)
-    :type p: float | NDArrayRealNum
+    :type p: float | NumericArrayLike
     :param q: specific humidity (g/kg)
-    :type q: float | NDArrayRealNum
+    :type q: float | NumericArrayLike
     :return: relative humidity (%)
-    :rtype: NDArrayRealNum
+    :rtype: NumericArray
     """
     t = np.asarray(t, dtype=float)
     p = np.asarray(p, dtype=float)
@@ -64,15 +70,15 @@ def rhcalc(
     return rh
 
 
-def qsat(t: float | NDArrayRealNum, p: float | NDArrayRealNum) -> NDArrayRealNum:
+def qsat(t: float | NumericArrayLike, p: float | NumericArrayLike) -> NumericArray:
     """Compute saturation vapor pressure from temperature and pressure.
 
     :param t: temperature (degC)
-    :type t: float | NDArrayRealNum
+    :type t: float | NumericArrayLike
     :param p: pressure (mb)
-    :type p: float | NDArrayRealNum
+    :type p: float | NumericArrayLike
     :return: saturation vapor pressure (g/kg)
-    :rtype: NDArrayRealNum
+    :rtype: NumericArray
     """
     t = np.asarray(t, dtype=float)
     p = np.asarray(p, dtype=float)
@@ -82,19 +88,22 @@ def qsat(t: float | NDArrayRealNum, p: float | NDArrayRealNum) -> NDArrayRealNum
 
 
 def qsea(
-    t: float | NDArrayRealNum,
-    p: float | NDArrayRealNum,
-    s: float | NDArrayRealNum = 35.0,
-) -> NDArrayRealNum:
+    t: float | NumericArrayLike,
+    p: float | NumericArrayLike,
+    s: float | NumericArrayLike = 35.0,
+) -> NumericArray:
     """Compute saturation specific humidity at sea surface from temperature and pressure.
 
     :param t: temperature (degC)
-    :type t: float | NDArrayRealNum
+    :type t: float | NumericArrayLike
     :param p: pressure (mb)
-    :type p: float | NDArrayRealNum
+    :type p: float | NumericArrayLike
     :return: saturation specific humidity (g/kg)
-    :rtype: NDArrayRealNum
+    :rtype: NumericArray
     """
+    t = np.asarray(t, dtype=float)
+    p = np.asarray(p, dtype=float)
+    s = np.asarray(s, dtype=float)
     ex = qsat(t, p)  # returns ex as ndarray float
     es = (1 - 0.02 * s / 35) * ex
     qs = 622 * es / (p - 0.378 * es)
@@ -102,23 +111,22 @@ def qsea(
 
 
 def qair(
-    t: float | NDArrayRealNum,
-    p: float | NDArrayRealNum,
-    rh: float | NDArrayRealNum,
-) -> NDArrayRealNum:
+    t: float | NumericArrayLike,
+    p: float | NumericArrayLike,
+    rh: float | NumericArrayLike,
+) -> NumericArray:
     """Compute specific humidity given temperature, pressure, and relative humidity.
 
     :param t: temperature (degC)
-    :type t: float | NDArrayRealNum
+    :type t: float | NumericArrayLike
     :param p: pressure (mb)
-    :type p: float | NDArrayRealNum
+    :type p: float | NumericArrayLike
     :param rh: relative humidity (%)
-    :type rh: float | NDArrayRealNum
+    :type rh: float | NumericArrayLike
     :return: specific humidity (g/kg), partial pressure (mb)
-    :rtype: NDArrayRealNum
+    :rtype: NumericArray
     """
-    rh = np.asarray(rh, dtype=float)
-    rh /= 100.0
+    rh = np.asarray(rh, dtype=float) / 100.0
     p = np.asarray(p, dtype=float)
     t = np.asarray(t, dtype=float)
     em = rh * qsat(t, p=p)
@@ -126,13 +134,13 @@ def qair(
     return qa
 
 
-def psit_26(z_L: float | NDArrayRealNum) -> NDArrayRealNum:
+def psit_26(z_L: float | NumericArrayLike) -> NumericArray:
     """Compute the temperature structure function given z/L.
 
     :param z_L: stability parameter
-    :type z_L: float | NDArrayRealNum
+    :type z_L: float | NumericArrayLike
     :return: temperature structure function
-    :rtype: NDArrayRealNum
+    :rtype: NumericArray
     """
     zet = np.asarray(z_L, dtype=np.float64)
     # compute psi_t for stable conditions by Beljaars & Holtslag 1991
@@ -166,13 +174,13 @@ def psit_26(z_L: float | NDArrayRealNum) -> NDArrayRealNum:
     return psi
 
 
-def psiu_26(z_L: float | NDArrayRealNum) -> NDArrayRealNum:
+def psiu_26(z_L: float | NumericArrayLike) -> NumericArray:
     """Compute the velocity structure function given z/L.
 
     :param z_L: stability parameter
-    :type z_L: float | NDArrayRealNum
+    :type z_L: float | NumericArrayLike
     :return: velocity structure function
-    :rtype: NDArrayRealNum
+    :rtype: NumericArray
     """
     zet = np.asarray(z_L, dtype=np.float64)
     # compute psi_u for stable conditions by Beljaars & Holtslag 1991
@@ -206,13 +214,13 @@ def psiu_26(z_L: float | NDArrayRealNum) -> NDArrayRealNum:
     return psi
 
 
-def psiu_40(z_L: float | NDArrayRealNum) -> NDArrayRealNum:
+def psiu_40(z_L: float | NumericArrayLike) -> NumericArray:
     """Compute velocity structure function given z/L.
 
     :param z_L: stability parameter
-    :type z_L: float | NDArrayRealNum
+    :type z_L: float | NumericArrayLike
     :return: velocity structure function
-    :rtype: NDArrayRealNum
+    :rtype: NumericArray
     """
     zet = np.asarray(z_L, dtype=np.float64)
     # compute psi_u for stable conditions by Beljaars & Holtslag 1991
@@ -247,16 +255,16 @@ def psiu_40(z_L: float | NDArrayRealNum) -> NDArrayRealNum:
 
 
 def _check_size(
-    arr: float | NDArrayRealNum | xr.DataArray | None,
+    arr: NumericArrayLike | None,
     N: tuple[int, ...] | int,
     name: str = "Input",
     warn=False,  # noqa: FBT002
-) -> NDArrayRealNum[Any, np.dtype[np.float64]]:
+) -> NumericArray:
     if isinstance(arr, xr.DataArray):
         arr = arr.data
     if arr is None:
         return np.full(N, np.nan, dtype=np.float64)
-    arr = np.asarray(arr, dtype=np.float64)
+    arr = np.atleast_1d(arr).astype(np.float64)
     if arr.shape != N and arr.size != 1:
         msg = f"pyCOARE: {name} array of shape {arr.shape} different shape than u array of shape {N}"
         raise ValueError(msg)
@@ -281,34 +289,33 @@ class _output:
         self._bulk_loop_inputs = _bulk_loop_inputs
         self._bulk_loop_outputs = _bulk_loop_outputs
 
+    def to_dict(self) -> dict[str, Any]:
+        """Convert the output class to a dictionary."""
+        return {
+            field: getattr(self, field)
+            for field in dir(self)
+            if not field.startswith("_")
+        }
+
 
 def _xarray_getters(cls: type[_output]) -> type[_output]:
     """Convert class attributes to xarray DataArrays if the input was an xarray DataArray."""
 
-    def make_getter(name: str) -> Callable[[_output], xr.DataArray | NDArrayRealNum]:
+    def make_getter(name: str) -> Callable[[_output], xr.DataArray | NumericArrayLike]:
         def getter(self):
             attr = getattr(self, name)
-            # in case the attribute is used on an incorrect class
-            if not hasattr(self, "_bulk_loop_inputs") or not hasattr(
-                self._bulk_loop_inputs,
-                "input_type",
-            ):
-                msg = f"{cls.__name__} instance has no attribute '_bulk_loop_inputs' or 'input_type'"
-                raise AttributeError(msg)
-            if self._bulk_loop_inputs.input_type == xr.DataArray:
-                return xr.DataArray(
-                    attr,
-                    dims=self._bulk_loop_inputs.dims,
-                    coords=self._bulk_loop_inputs.coords,
-                    attrs=self._metadata.get(name.lstrip("_"), {}),
-                )
-            return attr
+            return xr.DataArray(
+                attr,
+                dims=self._bulk_loop_inputs.dims,
+                coords=self._bulk_loop_inputs.coords,
+                attrs=self._metadata.get(name.lstrip("_"), {}),
+            )
 
         return getter
 
     def make_setter(
         name: str,
-    ) -> Callable[[_output, float | NDArrayRealNum | xr.DataArray], None]:
+    ) -> Callable[[_output, float | NumericArrayLike | xr.DataArray], None]:
         def setter(self, value):
             setattr(self, name, value)
 
