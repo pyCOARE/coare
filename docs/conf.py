@@ -3,6 +3,8 @@
 import os
 import sys
 
+from sphinx.ext.intersphinx import missing_reference
+
 sys.path.insert(0, os.path.abspath(".."))  # noqa: PTH100
 
 # -- Project information
@@ -21,11 +23,14 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.intersphinx",
+    "sphinx.ext.napoleon",
     "sphinx_search.extension",
     "sphinxcontrib.bibtex",
 ]
 
 bibtex_bibfiles = ["references.bib"]
+
+autodoc_typehints = "none"
 
 autodoc_type_aliases = {
     "NumericArray": "pycoare.util.NumericArray",
@@ -81,3 +86,18 @@ html_theme_options = {
     "max_navbar_depth": 5,
     "home_page_in_toc": False,
 }
+
+
+def resolve_import_aliases(app, env, node, contnode):
+    target = node.get("reftarget", "")
+    if target.startswith("xr."):
+        node["reftarget"] = "xarray." + target.removeprefix("xr.")
+        return missing_reference(app, env, node, contnode)
+    if target.startswith("np."):
+        node["reftarget"] = "numpy." + target.removeprefix("np.")
+        return missing_reference(app, env, node, contnode)
+    return None
+
+
+def setup(app):
+    app.connect("missing-reference", resolve_import_aliases)
