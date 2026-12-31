@@ -13,14 +13,24 @@ Refactored, packaged, and documented by:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 
 import numpy as np
+import xarray as xr
 
-if TYPE_CHECKING:
-    from numpy.typing import ArrayLike, NDArray
-
-from .util import _check_size, grv, psit_26, psiu_26, psiu_40, qair, qsea, rhcalc
+from .util import (
+    NumericArray,
+    NumericArrayLike,
+    _check_size,
+    _output,
+    _xarray_getters,
+    grv,
+    psit_26,
+    psiu_26,
+    psiu_40,
+    qair,
+    qsea,
+    rhcalc,
+)
 
 
 class coare_36:
@@ -28,44 +38,47 @@ class coare_36:
 
     Usage example using only wind speed as an input (see note)::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
 
     :param u: ocean surface wind speed (m/s) at height zu
-    :type u: ArrayLike
+    :type u: float | NumericArrayLike | xr.DataArray
     :param t: bulk air temperature (degC) at height zt
-    :type t: ArrayLike, optional
+    :type t: float | NumericArrayLike | xr.DataArray, optional
     :param rh: relative humidity (%) at height zq
-    :type rh: ArrayLike, optional
+    :type rh: float | NumericArrayLike | xr.DataArray, optional
     :param zu: wind sensor height (m)
-    :type zu: ArrayLike, optional
+    :type zu: float | NumericArrayLike | xr.DataArray, optional
     :param zt: bulk air temperature sensor height (m)
-    :type zt: ArrayLike, optional
+    :type zt: float | NumericArrayLike | xr.DataArray, optional
     :param zq: relative humidity sensory height (m)
-    :type zq: ArrayLike, optional
+    :type zq: float | NumericArrayLike | xr.DataArray, optional
     :param zrf: reference height (m)
-    :type zrf: ArrayLike, optional
+    :type zrf: float | NumericArrayLike | xr.DataArray, optional
     :param us: ocean surface currents (m/s) (defaults to zero, i.e., u is relative wind speed)
-    :type us: ArrayLike, optional
+    :type us: float | NumericArrayLike | xr.DataArray, optional
     :param ts: sea water temperature (degC) (also see jcool)
-    :type ts: ArrayLike, optional
+    :type ts: float | NumericArrayLike | xr.DataArray, optional
+    :param ss: sea water salinity (psu)
+    :type ss: float | NumericArrayLike | xr.DataArray, optional
     :param p: surface air pressure (mb)
-    :type p: ArrayLike, optional
+    :type p: float | NumericArrayLike | xr.DataArray, optional
     :param lat: latitude (deg)
-    :type lat: ArrayLike, optional
+    :type lat: float | NumericArrayLike | xr.DataArray, optional
     :param zi: planetary boundary layer height (m)
-    :type zi: ArrayLike, optional
+    :type zi: float | NumericArrayLike | xr.DataArray, optional
     :param rs: downward shortwave radiation (W/m^2)
-    :type rs: ArrayLike, optional
+    :type rs: float | NumericArrayLike | xr.DataArray, optional
     :param rl: downward longwave radiation (W/m^2)
-    :type rl: ArrayLike, optional
+    :type rl: float | NumericArrayLike | xr.DataArray, optional
     :param rain: rain rate (mm/hr)
-    :type rain: ArrayLike, optional
+    :type rain: float | NumericArrayLike | xr.DataArray, optional
     :param cp: phase speed of dominant waves (m/s)
-    :type cp: ArrayLike, optional
+    :type cp: float | NumericArrayLike | xr.DataArray, optional
     :param sigH: significant wave height (m)
-    :type sigH: ArrayLike, optional
+    :type sigH: float | NumericArrayLike | xr.DataArray, optional
     :param jcool: cool skin option, 1 if ts is bulk ocean temperature, 0 if ts is ocean skin temperature
     :type jcool: int, optional
     :param nits: number of iterations of bulk flux loop
@@ -107,28 +120,28 @@ class coare_36:
 
     def __init__(
         self,
-        u: ArrayLike,
-        t: ArrayLike = (10.0,),
-        rh: ArrayLike = (75.0,),
-        zu: ArrayLike = (10.0,),
-        zt: ArrayLike = (10.0,),
-        zq: ArrayLike = (10.0,),
-        zrf: ArrayLike = (10.0,),
-        us: ArrayLike = (0.0,),
-        ts: ArrayLike = (10.0,),
-        ss: ArrayLike = (35.0,),
-        p: ArrayLike = (1015.0,),
-        lat: ArrayLike = (45.0,),
-        zi: ArrayLike = (600.0,),
-        rs: ArrayLike = (150.0,),
-        rl: ArrayLike = (370.0,),
-        rain: ArrayLike = None,
-        cp: ArrayLike = None,
-        sigH: ArrayLike = None,
+        u: float | NumericArrayLike | xr.DataArray,
+        t: float | NumericArrayLike | xr.DataArray = 10.0,
+        rh: float | NumericArrayLike | xr.DataArray = 75.0,
+        zu: float | NumericArrayLike | xr.DataArray = 10.0,
+        zt: float | NumericArrayLike | xr.DataArray = 10.0,
+        zq: float | NumericArrayLike | xr.DataArray = 10.0,
+        zrf: float | NumericArrayLike | xr.DataArray = 10.0,
+        us: float | NumericArrayLike | xr.DataArray = 0.0,
+        ts: float | NumericArrayLike | xr.DataArray = 10.0,
+        ss: float | NumericArrayLike | xr.DataArray = 35.0,
+        p: float | NumericArrayLike | xr.DataArray = 1015.0,
+        lat: float | NumericArrayLike | xr.DataArray = 45.0,
+        zi: float | NumericArrayLike | xr.DataArray = 600.0,
+        rs: float | NumericArrayLike | xr.DataArray = 150.0,
+        rl: float | NumericArrayLike | xr.DataArray = 370.0,
+        rain: float | NumericArrayLike | xr.DataArray | None = None,
+        cp: float | NumericArrayLike | xr.DataArray | None = None,
+        sigH: float | NumericArrayLike | xr.DataArray | None = None,
         jcool: int = 1,
         nits: int = 10,
     ) -> None:
-        self._bulk_loop_inputs = self._BulkLoopInputs(
+        self._bulk_loop_inputs = self._Bulk_Loop_Inputs(
             u,
             t,
             rh,
@@ -153,154 +166,198 @@ class coare_36:
 
         self._run()
 
-    @dataclass
-    class _BulkLoopInputs:
-        u: ArrayLike
-        t: ArrayLike
-        rh: ArrayLike
-        zu: ArrayLike
-        zt: ArrayLike
-        zq: ArrayLike
-        zrf: ArrayLike
-        us: ArrayLike
-        ts: ArrayLike
-        ss: ArrayLike
-        p: ArrayLike
-        lat: ArrayLike
-        zi: ArrayLike
-        rs: ArrayLike
-        rl: ArrayLike
-        rain: ArrayLike
-        cp: ArrayLike
-        sigH: ArrayLike
-        jcool: int
-        nits: int
-
-        def __post_init__(self):
-            self._sanitize()
-            # set constants
-            self.grav = grv(self.lat)
-            self.qs, self.q = self._get_humidities()
-            self.lhvap, self.rhoa, self.visa = self._get_air_constants()
-            self.al, self.bigc, self.wetc = self._get_cool_skin()
-            self.rns, self.rnl = self._get_radiation_fluxes()
-
-        def _sanitize(self):
-            self.u = np.asarray(self.u, dtype=np.float64)
+    class _Bulk_Loop_Inputs:
+        def __init__(
+            self,
+            u: float | NumericArrayLike | xr.DataArray,
+            t: float | NumericArrayLike | xr.DataArray,
+            rh: float | NumericArrayLike | xr.DataArray,
+            zu: float | NumericArrayLike | xr.DataArray,
+            zt: float | NumericArrayLike | xr.DataArray,
+            zq: float | NumericArrayLike | xr.DataArray,
+            zrf: float | NumericArrayLike | xr.DataArray,
+            us: float | NumericArrayLike | xr.DataArray,
+            ts: float | NumericArrayLike | xr.DataArray,
+            ss: float | NumericArrayLike | xr.DataArray,
+            p: float | NumericArrayLike | xr.DataArray,
+            lat: float | NumericArrayLike | xr.DataArray,
+            zi: float | NumericArrayLike | xr.DataArray,
+            rs: float | NumericArrayLike | xr.DataArray,
+            rl: float | NumericArrayLike | xr.DataArray,
+            rain: float | NumericArrayLike | xr.DataArray | None,
+            cp: float | NumericArrayLike | xr.DataArray | None,
+            sigH: float | NumericArrayLike | xr.DataArray | None,
+            jcool: int,
+            nits: int,
+        ) -> None:
+            # save dimensions and cooordinates if input is xarray DataArray
+            if isinstance(u, xr.DataArray):
+                self.dims = u.dims
+                self.coords = u.coords
+                u = u.to_numpy()
+            else:
+                self.dims = None
+                self.coords = None
+            self.u = np.atleast_1d(u).astype(np.float64)
             self.shape = self.u.shape
-            self.t = _check_size(self.t, self.shape, "t")
-            self.rh = _check_size(self.rh, self.shape, "rh")
-            self.zu = _check_size(self.zu, self.shape, "zu")
-            self.zt = _check_size(self.zt, self.shape, "zt")
-            self.zq = _check_size(self.zq, self.shape, "zq")
-            self.zrf = _check_size(self.zrf, self.shape, "zrf")
-            self.us = _check_size(self.us, self.shape, "us")
-            self.ts = _check_size(self.ts, self.shape, "ts")
-            self.ss = _check_size(self.ss, self.shape, "ss")
-            self.p = _check_size(self.p, self.shape, "p")
-            self.lat = _check_size(self.lat, self.shape, "lat")
-            self.zi = _check_size(self.zi, self.shape, "zi")
-            self.rs = _check_size(self.rs, self.shape, "rs")
-            self.rl = _check_size(self.rl, self.shape, "rl")
-            self.rain = _check_size(self.rain, self.shape, "rain")
+            self.t = _check_size(t, self.shape, "t")
+            self.rh = _check_size(rh, self.shape, "rh")
+            self.zu = _check_size(zu, self.shape, "zu")
+            self.zt = _check_size(zt, self.shape, "zt")
+            self.zq = _check_size(zq, self.shape, "zq")
+            self.zrf = _check_size(zrf, self.shape, "zrf")
+            self.us = _check_size(us, self.shape, "us")
+            self.ts = _check_size(ts, self.shape, "ts")
+            self.ss = _check_size(ss, self.shape, "ss")
+            self.p = _check_size(p, self.shape, "p")
+            self.lat = _check_size(lat, self.shape, "Lat")
+            self.zi = _check_size(zi, self.shape, "zi")
+            self.rs = _check_size(rs, self.shape, "rs")
+            self.rl = _check_size(rl, self.shape, "rl")
+            self.rain = _check_size(rain, self.shape, "rain")
             # set waveage and seastate flags
-            if self.cp is not None:
-                self.waveage_flag = ~np.isnan(self.cp)
-                self.cp = _check_size(self.cp, self.shape, "cp")
+            if cp is not None:
+                self.waveage_flag = ~np.isnan(cp)
+                self.cp = _check_size(cp, self.shape, "cp")
             else:
                 self.waveage_flag = False
-                self.cp = np.nan * np.ones(self.shape)
-            if self.sigH is not None:
-                self.seastate_flag = ~np.isnan(self.sigH) & self.waveage_flag
-                self.sigH = _check_size(self.sigH, self.shape, "sigH")
+                self.cp = np.full(self.shape, np.nan, dtype=np.float64)
+            if sigH is not None:
+                self.seastate_flag = ~np.isnan(sigH) & self.waveage_flag
+                self.sigH = _check_size(sigH, self.shape, "sigH")
             else:
                 self.seastate_flag = False
-                self.sigH = np.nan * np.ones(self.shape)
-            # check jcool
-            if self.jcool != 0:
-                self.jcool = 1  # all input other than 0 defaults to jcool=1
+                self.sigH = np.full(self.shape, np.nan, dtype=np.float64)
+            # all input other than 0 defaults to jcool=1
+            self.jcool = 1 if jcool else 0
+            self.nits = nits
 
-        def _get_humidities(self):
-            return qsea(self.ts, self.p, self.ss) / 1000, qair(
+            # set constants
+            self.grav = grv(self.lat)
+            self.qs, self.q = self._get_humidities(
+                self.ts,
+                self.ss,
                 self.t,
                 self.p,
                 self.rh,
+            )
+            self.lhvap, self.rhoa, self.visa = self._get_air_constants(
+                self.ts,
+                self.t,
+                self.p,
+                self.q,
+            )
+            self.al, self.bigc, self.wetc = self._get_cool_skin(
+                self.ts,
+                self.ss,
+                self.grav,
+                self.lhvap,
+                self.rhoa,
+                self.qs,
+            )
+            self.rns, self.rnl = self._get_radiation_fluxes(
+                self.lat,
+                self.rs,
+                self.rl,
+                self.ts,
+                self.jcool,
+            )
+
+        @staticmethod
+        def _get_humidities(
+            ts: NumericArray,
+            ss: NumericArray,
+            t: NumericArray,
+            p: NumericArray,
+            rh: NumericArray,
+        ) -> tuple[NumericArray, NumericArray]:
+            return qsea(ts, p, ss) / 1000, qair(
+                t,
+                p,
+                rh,
             ) / 1000
 
-        def _get_air_constants(self):
-            lhvap = (2.501 - 0.00237 * self.ts) * 1e6
-            rhoa = (
-                self.p
-                * 100.0
-                / (coare_36.RGAS * (self.t + coare_36.TDK) * (1 + 0.61 * self.q))
-            )
-            visa = 1.326e-5 * (
-                1 + 6.542e-3 * self.t + 8.301e-6 * self.t**2 - 4.84e-9 * self.t**3
-            )
+        @staticmethod
+        def _get_air_constants(
+            ts: NumericArray,
+            t: NumericArray,
+            p: NumericArray,
+            q: NumericArray,
+        ) -> tuple[NumericArray, NumericArray, NumericArray]:
+            lhvap = (2.501 - 0.00237 * ts) * 1e6
+            rhoa = p * 100.0 / (coare_36.RGAS * (t + coare_36.TDK) * (1 + 0.61 * q))
+            visa = 1.326e-5 * (1 + 6.542e-3 * t + 8.301e-6 * t**2 - 4.84e-9 * t**3)
             return lhvap, rhoa, visa
 
-        def _get_cool_skin(self):
-            al35 = 2.1e-5 * (self.ts + 3.2) ** 0.79
-            al0 = (2.2 * ((self.ts - 1) ** 0.82).real - 5) * 1e-5
-            al = al0 + (al35 - al0) * self.ss / 35
+        @staticmethod
+        def _get_cool_skin(
+            ts: NumericArray,
+            ss: NumericArray,
+            grav: NumericArray,
+            lhvap: NumericArray,
+            rhoa: NumericArray,
+            qs: NumericArray,
+        ) -> tuple[NumericArray, NumericArray, NumericArray]:
+            al35 = 2.1e-5 * (ts + 3.2) ** 0.79
+            al0 = (2.2 * ((ts - 1) ** 0.82).real - 5) * 1e-5
+            al = al0 + (al35 - al0) * ss / 35
             bigc = (
                 16.0
-                * self.grav
+                * grav
                 * coare_36.CPW
                 * (coare_36.RHOW * coare_36.VISW) ** 3
-                / (coare_36.TCW**2 * self.rhoa**2)
+                / (coare_36.TCW**2 * rhoa**2)
             )
-            wetc = (
-                0.622
-                * self.lhvap
-                * self.qs
-                / (coare_36.RGAS * (self.ts + coare_36.TDK) ** 2)
-            )
+            wetc = 0.622 * lhvap * qs / (coare_36.RGAS * (ts + coare_36.TDK) ** 2)
             return al, bigc, wetc
 
-        def _get_radiation_fluxes(self):
-            # upwelling shortwave radiation based on shortwave albedo
-            rns = (1 - self._get_albedo()) * self.rs
-            # upwelling longwave radiation by Stefan-Boltzmann law
-            rnl = 0.97 * (
-                5.67e-8 * (self.ts - 0.3 * self.jcool + coare_36.TDK) ** 4 - self.rl
-            )
-            return (rns, rnl)
-
-        def _get_albedo(self):
+        @staticmethod
+        def _get_radiation_fluxes(
+            lat: NumericArray,
+            rs: NumericArray,
+            rl: NumericArray,
+            ts: NumericArray,
+            jcool: float,
+        ) -> tuple[NumericArray, NumericArray]:
+            # calculate albedo based on https://www.ecmwf.int/en/elibrary/81189-ifs-documentation-cy47r1-part-iv-physical-processes
             h = 0  # hour angle, set to noon unless someone wants to implement time of day into this package
             decl = 0  # declination angle, set to equinox value (0) for same reason as above
-            cos_solar_zenith_angle = np.sin(np.deg2rad(self.lat)) * np.sin(h) + np.cos(
-                np.deg2rad(self.lat),
+            cos_solar_zenith_angle = np.sin(np.deg2rad(lat)) * np.sin(h) + np.cos(
+                np.deg2rad(lat),
             ) * np.cos(decl) * np.cos(h)
             # eqn 2.77 from https://www.ecmwf.int/en/elibrary/81189-ifs-documentation-cy47r1-part-iv-physical-processes
-            return 0.037 / (1.1 * cos_solar_zenith_angle**1.4 + 0.15)
+            albedo = 0.037 / (1.1 * cos_solar_zenith_angle**1.4 + 0.15)
+            # upwelling shortwave radiation based on shortwave albedo
+            rns = (1 - albedo) * rs
+            # upwelling longwave radiation by Stefan-Boltzmann law
+            rnl = 0.97 * (5.67e-8 * (ts - 0.3 * jcool + coare_36.TDK) ** 4 - rl)
+            return (rns, rnl)
 
     @dataclass
     class _BulkLoopOutputs:
-        ut: NDArray[np.float64]
-        usr: NDArray[np.float64]
-        tsr: NDArray[np.float64]
-        qsr: NDArray[np.float64]
-        du: NDArray[np.float64]
-        dt: NDArray[np.float64]
-        dq: NDArray[np.float64]
-        dter: NDArray[np.float64]
-        dqer: NDArray[np.float64]
-        tvsr: NDArray[np.float64]
-        tssr: NDArray[np.float64]
-        tkt: NDArray[np.float64]
-        obukL: NDArray[np.float64]
-        rns: NDArray[np.float64]
-        rnl: NDArray[np.float64]
-        zet: NDArray[np.float64]
-        gf: NDArray[np.float64]
-        zo: NDArray[np.float64]
-        zot: NDArray[np.float64]
-        zoq: NDArray[np.float64]
-        ta: NDArray[np.float64]
+        ut: NumericArray
+        usr: NumericArray
+        tsr: NumericArray
+        qsr: NumericArray
+        du: NumericArray
+        dt: NumericArray
+        dq: NumericArray
+        dter: NumericArray
+        dqer: NumericArray
+        tvsr: NumericArray
+        tssr: NumericArray
+        tkt: NumericArray
+        obukL: NumericArray
+        rns: NumericArray
+        rnl: NumericArray
+        zet: NumericArray
+        gf: NumericArray
+        zo: NumericArray
+        zot: NumericArray
+        zoq: NumericArray
+        ta: NumericArray
 
-    def _run(self) -> NDArray[np.float64]:
+    def _run(self) -> None:
         """Run the COARE bulk flux calculations."""
         self._bulk_loop_outputs = self._bulk_loop()
 
@@ -314,7 +371,10 @@ class coare_36:
             self._bulk_loop_inputs,
             self._bulk_loop_outputs,
         )
-        self.stability_parameters = stability_parameters(self._bulk_loop_outputs)
+        self.stability_parameters = stability_parameters(
+            self._bulk_loop_inputs,
+            self._bulk_loop_outputs,
+        )
         self.velocities = velocities(
             self._bulk_loop_inputs,
             self._bulk_loop_outputs,
@@ -340,8 +400,8 @@ class coare_36:
         # first guess
         du, dt, dq = self._get_dudtdq()
         ta = bulk_loop_inputs.t + self.TDK
-        ug = 0.5
-        dter = 0.3
+        ug = np.array([0.5])
+        dter = np.array([0.3])
 
         ut = np.sqrt(du**2 + ug**2)
         u10 = ut * np.log(10 / 1e-4) / np.log(bulk_loop_inputs.zu / 1e-4)
@@ -421,7 +481,7 @@ class coare_36:
         qsr[k50] = qsr50
         obukL[k50] = obukL50
         zet[k50] = zet50
-        dter[k50] = dter50  # ty:ignore[invalid-assignment]
+        dter[k50] = dter50
         dqer[k50] = dqer50
         tkt[k50] = tkt50
         bulk_loop_outputs = self._BulkLoopOutputs(
@@ -635,103 +695,123 @@ class coare_36:
         dqer = bulk_loop_inputs.wetc * dter
         return tkt, dter, dqer
 
-    def _return_vars(self, out):
-        outputs = {}
-        outputs.update(dict(vars(self._bulk_loop_inputs).items()))
-        outputs.update(dict(vars(self._bulk_loop_outputs).items()))
-        outputs.update(dict(vars(self.fluxes).items()))
-        outputs.update(dict(vars(self.transfer_coefficients).items()))
-        outputs.update(dict(vars(self.velocities).items()))
-        outputs.update(dict(vars(self.temperatures).items()))
-        outputs.update(dict(vars(self.humidities).items()))
-        outputs.update(dict(vars(self.stability_functions).items()))
-        outputs.update(dict(vars(self.stability_parameters).items()))
-        return outputs[out]
+    def to_dataset(self) -> xr.Dataset:
+        """Get the results of the COARE bulk flux calculations as an xarray Dataset.
+
+        :return: xarray Dataset containing the results of the COARE bulk flux calculations
+        :rtype: xr.Dataset
+        """
+        ds = xr.Dataset(
+            {
+                **self.fluxes.to_dict(),
+                **self.transfer_coefficients.to_dict(),
+                **self.stability_functions.to_dict(),
+                **self.stability_parameters.to_dict(),
+                **self.velocities.to_dict(),
+                **self.temperatures.to_dict(),
+                **self.humidities.to_dict(),
+            },
+        )
+        return ds
 
 
-class fluxes:
+@_xarray_getters
+class fluxes(_output):
     """Contains the flux outputs computed from the COARE v3.6 algorithm.
 
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the Webb correction for latent heat flux
         c.fluxes.hlwebb
 
     :ivar rns: net shortwave radiation (W/m^2)
-    :type rns: ArrayLike
-    :ivar rnl: upwelling IR radiataion (W/m^2)
-    :type rnl: ArrayLike
+    :type rns: xr.DataArray
+    :ivar rnl: net longwave radiation (W/m^2)
+    :type rnl: xr.DataArray
     :ivar tau: wind stress (N/m^2)
-    :type tau: ArrayLike
+    :type tau: xr.DataArray
     :ivar hsb: sensible heat flux (W/m^2)
-    :type hsb: ArrayLike
+    :type hsb: xr.DataArray
     :ivar hlb: latent heat flux (W/m^2)
-    :type hlb: ArrayLike
+    :type hlb: xr.DataArray
     :ivar hbb: buoyancy flux (W/m^2)
-    :type hbb: ArrayLike
+    :type hbb: xr.DataArray
     :ivar hsbb: sonic buoyancy flux (W/m^2)
-    :type hsbb: ArrayLike
+    :type hsbb: xr.DataArray
     :ivar hlwebb: Webb correction for latent heat flux (W/m^2)
-    :type hlwebb: ArrayLike
+    :type hlwebb: xr.DataArray
     :ivar evap: evaporation (mm/hr)
-    :type evap: ArrayLike
+    :type evap: xr.DataArray
     :ivar rf: rain heat flux (W/m^2)
-    :type rf: ArrayLike
+    :type rf: xr.DataArray
     """
 
+    _rns = None
+    _rnl = None
+    _tau = None
+    _hsb = None
+    _hlb = None
+    _hbb = None
+    _hsbb = None
+    _hlwebb = None
+    _evap = None
+    _rf = None
+
     def __init__(self, _bulk_loop_inputs, _bulk_loop_outputs):
+        super().__init__(_bulk_loop_inputs, _bulk_loop_outputs)
         # compute fluxes
-        self.rns = _bulk_loop_inputs.rns  #: net shortwave radiation (W/m^2)
-        self.rnl = _bulk_loop_outputs.rnl  #: upwelling IR radiation (W/m^2)
-        self.tau = (
+        self._rns = _bulk_loop_inputs.rns  #: net shortwave radiation (W/m^2)
+        self._rnl = _bulk_loop_outputs.rnl  #: net longwave radiation (W/m^2)
+        self._tau = (
             _bulk_loop_inputs.rhoa * _bulk_loop_outputs.usr**2 / _bulk_loop_outputs.gf
         )
-        self.hsb = (
+        self._hsb = (
             -_bulk_loop_inputs.rhoa
             * coare_36.CPA
             * _bulk_loop_outputs.usr
             * _bulk_loop_outputs.tsr
         )
-        self.hlb = (
+        self._hlb = (
             -_bulk_loop_inputs.rhoa
             * _bulk_loop_inputs.lhvap
             * _bulk_loop_outputs.usr
             * _bulk_loop_outputs.qsr
         )
-        self.hbb = (
+        self._hbb = (
             -_bulk_loop_inputs.rhoa
             * coare_36.CPA
             * _bulk_loop_outputs.usr
             * _bulk_loop_outputs.tvsr
         )
-        self.hsbb = (
+        self._hsbb = (
             -_bulk_loop_inputs.rhoa
             * coare_36.CPA
             * _bulk_loop_outputs.usr
             * _bulk_loop_outputs.tssr
         )
-        self.wbar = (
+        self._wbar = (
             1.61
-            * self.hlb
+            * self._hlb
             / _bulk_loop_inputs.lhvap
             / (1 + 1.61 * _bulk_loop_inputs.q)
             / _bulk_loop_inputs.rhoa
-            + self.hsb / _bulk_loop_inputs.rhoa / coare_36.CPA / _bulk_loop_outputs.ta
+            + self._hsb / _bulk_loop_inputs.rhoa / coare_36.CPA / _bulk_loop_outputs.ta
         )
-        self.hlwebb = (
+        self._hlwebb = (
             _bulk_loop_inputs.rhoa
-            * self.wbar
+            * self._wbar
             * _bulk_loop_inputs.q
             * _bulk_loop_inputs.lhvap
         )
-        self.evap = 1000 * self.hlb / _bulk_loop_inputs.lhvap / 1000 * 3600
+        self.evap = 1000 * self._hlb / _bulk_loop_inputs.lhvap / 1000 * 3600
         # rain heat flux after Gosnell et al., JGR, 1995
         if _bulk_loop_inputs.rain is None:
-            self.rf = np.nan * np.zeros(_bulk_loop_outputs.usr.size)
+            self._rf = np.nan * np.zeros(_bulk_loop_outputs.usr.size)
         else:
             # water vapour diffusivity
             dwat = (
@@ -756,7 +836,7 @@ class fluxes:
                 * (dqs_dt * _bulk_loop_inputs.lhvap * dwat)
                 / (coare_36.CPA * dtmp)
             )
-            self.rf = (
+            self._rf = (
                 _bulk_loop_inputs.rain
                 * alfac
                 * coare_36.CPW
@@ -778,43 +858,55 @@ class fluxes:
             )
 
 
-class velocities:
+@_xarray_getters
+class velocities(_output):
     """Contains the velocity outputs computed from the COARE v3.6 algorithm.
 
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the friction velocity
         c.velocities.usr
 
     :ivar ut: wind speed at height zt (m/s)
-    :type ut: ArrayLike
+    :type ut: xr.DataArray
     :ivar usr: friction velocity (m/s)
-    :type usr: ArrayLike
+    :type usr: xr.DataArray
     :ivar du: difference between wind speed u and ocean surface current us (m/s)
-    :type du: ArrayLike
+    :type du: xr.DataArray
     :ivar gf: ratio of du/ut
-    :type gf: ArrayLike
+    :type gf: xr.DataArray
     :ivar u: wind speed at height zu (m/s)
-    :type u: ArrayLike
+    :type u: xr.DataArray
     :ivar u_rf: wind speed at reference height zrf (m/s)
-    :type u_rf: ArrayLike
+    :type u_rf: xr.DataArray
     :ivar u_n: neutral wind speed at height zu (m/s)
-    :type u_n: ArrayLike
+    :type u_n: xr.DataArray
     :ivar u_n_rf: neutral wind speed at reference height zrf (m/s)
-    :type u_n_rf: ArrayLike
+    :type u_n_rf: xr.DataArray
     """
 
+    _ut = None
+    _usr = None
+    _du = None
+    _gf = None
+    _u = None
+    _u_rf = None
+    _u_n = None
+    _u_n_rf = None
+
     def __init__(self, _bulk_loop_inputs, _bulk_loop_outputs, stability_functions):
-        self.ut = _bulk_loop_outputs.ut
-        self.usr = _bulk_loop_outputs.usr
-        self.du = _bulk_loop_outputs.du
-        self.gf = _bulk_loop_outputs.gf
-        self.u = _bulk_loop_outputs.du + _bulk_loop_inputs.us
-        self.u_rf = self.u + (
+        super().__init__(_bulk_loop_inputs, _bulk_loop_outputs)
+        self._ut = _bulk_loop_outputs.ut
+        self._usr = _bulk_loop_outputs.usr
+        self._du = _bulk_loop_outputs.du
+        self._gf = _bulk_loop_outputs.gf
+        self._u = _bulk_loop_outputs.du + _bulk_loop_inputs.us
+        self._u_rf = self._u + (
             _bulk_loop_outputs.usr
             / coare_36.VON
             / _bulk_loop_outputs.gf
@@ -824,15 +916,15 @@ class velocities:
                 + stability_functions.psi_u
             )
         )
-        self.u_n = (
-            self.u
+        self._u_n = (
+            self._u
             + stability_functions.psi_u
             * _bulk_loop_outputs.usr
             / coare_36.VON
             / _bulk_loop_outputs.gf
         )
-        self.u_n_rf = (
-            self.u_rf
+        self._u_n_rf = (
+            self._u_rf
             + stability_functions.psi_u_rf
             * _bulk_loop_outputs.usr
             / coare_36.VON
@@ -840,37 +932,47 @@ class velocities:
         )
 
 
-class temperatures:
+@_xarray_getters
+class temperatures(_output):
     """Contains temperature outputs computed from the COARE v3.6 algorithm.
 
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the adiabatic lapse rate
         c.temperatures.lapse
 
     :ivar lapse: adiabatic lapse rate (K/m)
-    :type lapse: ArrayLike
+    :type lapse: xr.DataArray
     :ivar dt: difference between t and ts (K)
-    :type dt: ArrayLike
+    :type dt: xr.DataArray
     :ivar dter: cool skin temperature depression (K)
-    :type dter: ArrayLike
+    :type dter: xr.DataArray
     :ivar t_rf: temperature at reference height zrf (K)
-    :type t_rf: ArrayLike
+    :type t_rf: xr.DataArray
     :ivar t_n: neutral temperature at height zt (K)
-    :type t_n: ArrayLike
+    :type t_n: xr.DataArray
     :ivar t_n_rf: neutral temperature at reference height zrf (K)
-    :type t_n_rf: ArrayLike
+    :type t_n_rf: xr.DataArray
     """
 
+    _lapse = None
+    _dt = None
+    _dter = None
+    _t_rf = None
+    _t_n = None
+    _t_n_rf = None
+
     def __init__(self, _bulk_loop_inputs, _bulk_loop_outputs, stability_functions):
-        self.lapse = _bulk_loop_inputs.grav / coare_36.CPA
-        self.dt = _bulk_loop_outputs.dt
-        self.dter = _bulk_loop_outputs.dter
-        self.t_rf = (
+        super().__init__(_bulk_loop_inputs, _bulk_loop_outputs)
+        self._lapse = _bulk_loop_inputs.grav / coare_36.CPA
+        self._dt = _bulk_loop_outputs.dt
+        self._dter = _bulk_loop_outputs.dter
+        self._t_rf = (
             _bulk_loop_inputs.t
             + _bulk_loop_outputs.tsr
             / coare_36.VON
@@ -879,43 +981,52 @@ class temperatures:
                 - stability_functions.psi_t_rf
                 + stability_functions.psi_t
             )
-            + self.lapse * (_bulk_loop_inputs.zt - _bulk_loop_inputs.zrf)
+            + self._lapse * (_bulk_loop_inputs.zt - _bulk_loop_inputs.zrf)
         )
-        self.t_n = (
+        self._t_n = (
             _bulk_loop_inputs.t
             + stability_functions.psi_t * _bulk_loop_outputs.tsr / coare_36.VON
         )
-        self.t_n_rf = (
-            self.t_rf
+        self._t_n_rf = (
+            self._t_rf
             + stability_functions.psi_t_rf * _bulk_loop_outputs.tsr / coare_36.VON
         )
 
 
-class humidities:
+@_xarray_getters
+class humidities(_output):
     """Contains the humidity outputs computed from the COARE v3.6 algorithm.
 
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the humidity at height zrf
         c.humidities.q_rf
 
     :ivar dq: difference between q and qs (g/kg)
-    :type dq: ArrayLike
+    :type dq: xr.DataArray
     :ivar dqer: cool skin humidity depression (g/kg)
-    :type dqer: ArrayLike
+    :type dqer: xr.DataArray
     :ivar q_rf: humidity at reference height zrf (g/kg)
-    :type q_rf: ArrayLike
+    :type q_rf: xr.DataArray
     :ivar q_n: neutral humidity at height zq (g/kg)
-    :type q_n: ArrayLike
+    :type q_n: xr.DataArray
     :ivar q_n_rf: neutral humidity at reference height zrf (g/kg)
-    :type q_n_rf: ArrayLike
+    :type q_n_rf: xr.DataArray
     :ivar rh_rf: relative humidity at reference height zrf (%)
-    :type rh_rf: ArrayLike
+    :type rh_rf: xr.DataArray
     """
+
+    _dq = None
+    _dqer = None
+    _q_rf = None
+    _q_n = None
+    _q_n_rf = None
+    _rh_rf = None
 
     def __init__(
         self,
@@ -924,114 +1035,139 @@ class humidities:
         stability_functions,
         temperatures,
     ):
-        self.dq = _bulk_loop_outputs.dq
-        self.dqer = _bulk_loop_outputs.dqer
-        self.q_rf = _bulk_loop_inputs.q + _bulk_loop_outputs.qsr / coare_36.VON * (
+        super().__init__(_bulk_loop_inputs, _bulk_loop_outputs)
+        self._dq = _bulk_loop_outputs.dq
+        self._dqer = _bulk_loop_outputs.dqer
+        self._q_rf = _bulk_loop_inputs.q + _bulk_loop_outputs.qsr / coare_36.VON * (
             np.log(_bulk_loop_inputs.zrf / _bulk_loop_inputs.zq)
             - stability_functions.psi_q_rf
             + stability_functions.psi_t
         )
-        self.q_n = _bulk_loop_inputs.q + (
+        self._q_n = _bulk_loop_inputs.q + (
             stability_functions.psi_t
             * _bulk_loop_outputs.qsr
             / coare_36.VON
             / np.sqrt(_bulk_loop_outputs.gf)
         )
-        self.q_n_rf = (
-            self.q_rf
+        self._q_n_rf = (
+            self._q_rf
             + stability_functions.psi_q_rf * _bulk_loop_outputs.qsr / coare_36.VON
         )
-        self.rh_rf = rhcalc(temperatures.t_rf, _bulk_loop_inputs.p, self.q_rf)
+        self._rh_rf = rhcalc(temperatures.t_rf, _bulk_loop_inputs.p, self._q_rf)
         # convert to g/kg
-        self.dq *= 1000
-        self.dqer *= 1000
-        self.q_rf *= 1000
-        self.q_n *= 1000
-        self.q_n_rf *= 1000
+        self._dq *= 1000
+        self._dqer *= 1000
+        self._q_rf *= 1000
+        self._q_n *= 1000
+        self._q_n_rf *= 1000
 
 
-class stability_parameters:
+@_xarray_getters
+class stability_parameters(_output):
     """Contains the stability parameters computed from the COARE v3.6 algorithm.
 
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the temperature scaling parameter
         c.stability_parameters.tsr
 
     :ivar tsr: temperature scaling parameter (K)
-    :type tsr: ArrayLike
+    :type tsr: xr.DataArray
     :ivar tvsr: virtual potential temperature scaling parameter (K)
-    :type tvsr: ArrayLike
+    :type tvsr: xr.DataArray
     :ivar tssr: sonic temperature scaling parameter (K)
-    :type tssr: ArrayLike
+    :type tssr: xr.DataArray
     :ivar qsr: humidity scaling parameter (g/kg)
-    :type qsr: ArrayLike
+    :type qsr: xr.DataArray
     :ivar tkt: cool skin thickness (m)
-    :type tkt: ArrayLike
+    :type tkt: xr.DataArray
     :ivar obukL: Obukhov length scale (m)
-    :type obukL: ArrayLike
+    :type obukL: xr.DataArray
     :ivar zet: Monin-Obukhov stability parameter
-    :type zet: ArrayLike
+    :type zet: xr.DataArray
     :ivar zo: roughness length (m)
-    :type zo: ArrayLike
+    :type zo: xr.DataArray
     :ivar zot: thermal roughness length (m)
-    :type zot: ArrayLike
+    :type zot: xr.DataArray
     :ivar zoq: moisture roughness length (m)
-    :type zoq: ArrayLike
+    :type zoq: xr.DataArray
     """
 
-    def __init__(self, _bulk_loop_outputs):
-        self.tsr = _bulk_loop_outputs.tsr
-        self.tvsr = _bulk_loop_outputs.tvsr
-        self.tssr = _bulk_loop_outputs.tssr
-        self.qsr = _bulk_loop_outputs.qsr
-        self.tkt = _bulk_loop_outputs.tkt
-        self.obukL = _bulk_loop_outputs.obukL
-        self.zet = _bulk_loop_outputs.zet
-        self.zo = _bulk_loop_outputs.zo
-        self.zot = _bulk_loop_outputs.zot
-        self.zoq = _bulk_loop_outputs.zoq
+    _tsr = None
+    _tvsr = None
+    _tssr = None
+    _qsr = None
+    _tkt = None
+    _obukL = None
+    _zet = None
+    _zo = None
+    _zot = None
+    _zoq = None
+
+    def __init__(self, _bulk_loop_inputs, _bulk_loop_outputs):
+        super().__init__(_bulk_loop_inputs, _bulk_loop_outputs)
+        self._tsr = _bulk_loop_outputs.tsr
+        self._tvsr = _bulk_loop_outputs.tvsr
+        self._tssr = _bulk_loop_outputs.tssr
+        self._qsr = _bulk_loop_outputs.qsr
+        self._tkt = _bulk_loop_outputs.tkt
+        self._obukL = _bulk_loop_outputs.obukL
+        self._zet = _bulk_loop_outputs.zet
+        self._zo = _bulk_loop_outputs.zo
+        self._zot = _bulk_loop_outputs.zot
+        self._zoq = _bulk_loop_outputs.zoq
 
 
-class transfer_coefficients:
+@_xarray_getters
+class transfer_coefficients(_output):
     """Contains the transfer coefficients computed from the COARE v3.6 algorithm.
 
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the wind stress transfer coefficient
         c.transfer_coefficients.cd
 
     :ivar cd: wind stress transfer (drag) coefficient at height zu
-    :type cd: ArrayLike
+    :type cd: xr.DataArray
     :ivar ch: sensible heat transfer coefficient (Stanton number) at height zu
-    :type ch: ArrayLike
+    :type ch: xr.DataArray
     :ivar ce: latent heat transfer coefficient (Dalton number) at height zu
-    :type ce: ArrayLike
+    :type ce: xr.DataArray
     :ivar cdn_rf: neutral wind stress transfer (drag) coefficient at reference height zrf
-    :type cdn_rf: ArrayLike
+    :type cdn_rf: xr.DataArray
     :ivar chn_rf: neutral sensible heat transfer coefficient (Stanton number) at reference height zrf
-    :type chn_rf: ArrayLike
+    :type chn_rf: xr.DataArray
     :ivar cen_rf: neutral latent heat transfer coefficient (Dalton number) at reference height zrf
-    :type cen_rf: ArrayLike
+    :type cen_rf: xr.DataArray
     """
 
+    _cd = None
+    _ch = None
+    _ce = None
+    _cdn_rf = None
+    _chn_rf = None
+    _cen_rf = None
+
     def __init__(self, _bulk_loop_inputs, _bulk_loop_outputs, fluxes):
+        super().__init__(_bulk_loop_inputs, _bulk_loop_outputs)
         # compute transfer coeffs relative to ut @ meas. ht
-        self.cd = (
+        self._cd = (
             fluxes.tau
             / _bulk_loop_inputs.rhoa
             / _bulk_loop_outputs.ut
             / np.maximum(0.1, _bulk_loop_outputs.du)
         )
-        self.ch = (
+        self._ch = (
             -_bulk_loop_outputs.usr
             * _bulk_loop_outputs.tsr
             / _bulk_loop_outputs.ut
@@ -1040,7 +1176,7 @@ class transfer_coefficients:
                 - _bulk_loop_outputs.dter * _bulk_loop_inputs.jcool
             )
         )
-        self.ce = (
+        self._ce = (
             -_bulk_loop_outputs.usr
             * _bulk_loop_outputs.qsr
             / (
@@ -1050,16 +1186,16 @@ class transfer_coefficients:
             / _bulk_loop_outputs.ut
         )
         # compute at ref height zrf neutral coeff relative to ut
-        self.cdn_rf = (
+        self._cdn_rf = (
             coare_36.VON**2 / np.log(_bulk_loop_inputs.zrf / _bulk_loop_outputs.zo) ** 2
         )
-        self.chn_rf = (
+        self._chn_rf = (
             coare_36.VON**2
             * coare_36.FDG
             / np.log(_bulk_loop_inputs.zrf / _bulk_loop_outputs.zo)
             / np.log(_bulk_loop_inputs.zrf / _bulk_loop_outputs.zot)
         )
-        self.cen_rf = (
+        self._cen_rf = (
             coare_36.VON**2
             * coare_36.FDG
             / np.log(_bulk_loop_inputs.zrf / _bulk_loop_outputs.zo)
@@ -1067,34 +1203,44 @@ class transfer_coefficients:
         )
 
 
-class stability_functions:
+@_xarray_getters
+class stability_functions(_output):
     """Contains the stability functions calculated from the COARE v3.6 algorithm.
 
     An instance of this class is created whenever a :class:`coare_36` class is created.
     Variables in this class should only be accessed through this instance of the :class:`coare_36` class::
 
+        import numpy as np
         from pycoare import coare_36
         # creating a coare_36 instance
-        c = coare_36([1])
+        c = coare_36(np.array([1]))
         # accessing the velocity structure function
         c.stability_functions.psi_u
 
     :ivar psi_u: velocity structure function
-    :type psi_u: ArrayLike
+    :type psi_u: xr.DataArray
     :ivar psi_u_rf: velocity structure function at reference height zrf
-    :type psi_u_rf: ArrayLike
+    :type psi_u_rf: xr.DataArray
     :ivar psi_t: temperature structure function
-    :type psi_t: ArrayLike
+    :type psi_t: xr.DataArray
     :ivar psi_t_rf: temperature structure function at reference height zrf
-    :type psi_t_rf: ArrayLike
+    :type psi_t_rf: xr.DataArray
     :ivar psi_q: moisture structure function
-    :type psi_q: ArrayLike
+    :type psi_q: xr.DataArray
     :ivar psi_q_rf: moisture structure function at reference height zrf
-    :type psi_q_rf: ArrayLike
+    :type psi_q_rf: xr.DataArray
 
     """
 
+    _psi_u = None
+    _psi_u_rf = None
+    _psi_t = None
+    _psi_t_rf = None
+    _psi_q = None
+    _psi_q_rf = None
+
     def __init__(self, _bulk_loop_inputs, _bulk_loop_outputs):
+        super().__init__(_bulk_loop_inputs, _bulk_loop_outputs)
         # compute the stability functions
         self.psi_u = psiu_26(_bulk_loop_inputs.zu / _bulk_loop_outputs.obukL)
         self.psi_u_rf = psiu_26(_bulk_loop_inputs.zrf / _bulk_loop_outputs.obukL)

@@ -5,6 +5,7 @@ import os
 
 import numpy as np
 import pytest
+import xarray as xr
 
 from pycoare import coare_35
 
@@ -178,6 +179,18 @@ class TestOutputC35:
             rtol=0,
         )
 
+    def test_to_dataset(self, load_input):
+        c35 = coare_35(**load_input)
+        ds = c35.to_dataset()
+        assert isinstance(ds, xr.Dataset)
+        self.test_fluxes(load_input, ds)
+        self.test_velocities(load_input, ds)
+        self.test_temperatures(load_input, ds)
+        self.test_humidities(load_input, ds)
+        self.test_stability_parameters(load_input, ds)
+        self.test_transfer_coefficients(load_input, ds)
+        self.test_stability_functions(load_input, ds)
+
 
 class TestC35Attributes:
     def test_fluxes(self, load_input):
@@ -281,3 +294,77 @@ class TestSubclassAttributes:
         assert hasattr(c35.stability_functions, "psi_t_rf")
         assert hasattr(c35.stability_functions, "psi_q")
         assert hasattr(c35.stability_functions, "psi_q_rf")
+
+
+class TestC35DataTypes:
+    def test_fluxes(self, load_input):
+        c35 = coare_35(**load_input)
+        assert isinstance(c35.fluxes.rnl, xr.DataArray)
+        assert isinstance(c35.fluxes.tau, xr.DataArray)
+        assert isinstance(c35.fluxes.hsb, xr.DataArray)
+        assert isinstance(c35.fluxes.hlb, xr.DataArray)
+        assert isinstance(c35.fluxes.hbb, xr.DataArray)
+        assert isinstance(c35.fluxes.hsbb, xr.DataArray)
+        assert isinstance(c35.fluxes.hlwebb, xr.DataArray)
+        assert isinstance(c35.fluxes.evap, xr.DataArray)
+        assert isinstance(c35.fluxes.rf, xr.DataArray)
+
+    def test_velocities(self, load_input):
+        c35 = coare_35(**load_input)
+        assert isinstance(c35.velocities.ut, xr.DataArray)
+        assert isinstance(c35.velocities.usr, xr.DataArray)
+        assert isinstance(c35.velocities.du, xr.DataArray)
+        assert isinstance(c35.velocities.gf, xr.DataArray)
+        assert isinstance(c35.velocities.u, xr.DataArray)
+        assert isinstance(c35.velocities.u_rf, xr.DataArray)
+        assert isinstance(c35.velocities.u_n, xr.DataArray)
+        assert isinstance(c35.velocities.u_n_rf, xr.DataArray)
+
+    def test_temperatures(self, load_input):
+        c35 = coare_35(**load_input)
+        assert isinstance(c35.temperatures.lapse, xr.DataArray)
+        assert isinstance(c35.temperatures.dt, xr.DataArray)
+        assert isinstance(c35.temperatures.dter, xr.DataArray)
+        assert isinstance(c35.temperatures.t_rf, xr.DataArray)
+        assert isinstance(c35.temperatures.t_n, xr.DataArray)
+        assert isinstance(c35.temperatures.t_n_rf, xr.DataArray)
+
+    def test_humidities(self, load_input):
+        c35 = coare_35(**load_input)
+        assert isinstance(c35.humidities.dq, xr.DataArray)
+        assert isinstance(c35.humidities.dqer, xr.DataArray)
+        assert isinstance(c35.humidities.q_rf, xr.DataArray)
+        assert isinstance(c35.humidities.q_n, xr.DataArray)
+        assert isinstance(c35.humidities.q_n_rf, xr.DataArray)
+        assert isinstance(c35.humidities.rh_rf, xr.DataArray)
+
+    def test_stability_parameters(self, load_input):
+        c35 = coare_35(**load_input)
+        assert isinstance(c35.stability_parameters.tsr, xr.DataArray)
+        assert isinstance(c35.stability_parameters.tvsr, xr.DataArray)
+        assert isinstance(c35.stability_parameters.tssr, xr.DataArray)
+        assert isinstance(c35.stability_parameters.qsr, xr.DataArray)
+        assert isinstance(c35.stability_parameters.tkt, xr.DataArray)
+        assert isinstance(c35.stability_parameters.obukL, xr.DataArray)
+        assert isinstance(c35.stability_parameters.zet, xr.DataArray)
+        assert isinstance(c35.stability_parameters.zo, xr.DataArray)
+        assert isinstance(c35.stability_parameters.zot, xr.DataArray)
+        assert isinstance(c35.stability_parameters.zoq, xr.DataArray)
+
+    def test_transfer_coefficients(self, load_input):
+        c35 = coare_35(**load_input)
+        assert isinstance(c35.transfer_coefficients.cd, xr.DataArray)
+        assert isinstance(c35.transfer_coefficients.ch, xr.DataArray)
+        assert isinstance(c35.transfer_coefficients.ce, xr.DataArray)
+        assert isinstance(c35.transfer_coefficients.cdn_rf, xr.DataArray)
+        assert isinstance(c35.transfer_coefficients.chn_rf, xr.DataArray)
+        assert isinstance(c35.transfer_coefficients.cen_rf, xr.DataArray)
+
+    def test_stability_functions(self, load_input):
+        c35 = coare_35(**load_input)
+        assert isinstance(c35.stability_functions.psi_u, xr.DataArray)
+        assert isinstance(c35.stability_functions.psi_u_rf, xr.DataArray)
+        assert isinstance(c35.stability_functions.psi_t, xr.DataArray)
+        assert isinstance(c35.stability_functions.psi_t_rf, xr.DataArray)
+        assert isinstance(c35.stability_functions.psi_q, xr.DataArray)
+        assert isinstance(c35.stability_functions.psi_q_rf, xr.DataArray)
